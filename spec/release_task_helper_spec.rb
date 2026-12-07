@@ -77,13 +77,8 @@ describe Fastlane::Helper::ReleaseTaskHelper do
     end
 
     it "correctly processes the template" do
-      allow(Fastlane::Helper::AsanaHelper).to receive(:sanitize_asana_html_notes) do |html_notes|
-        html_notes
-      end
-
-      expected = <<~EXPECTED
-        <body>
-          As the last step of the process, post a message to <a href='https://app.asana.com/0/11984721910118/1204991209236659'>REVIEW / RELEASE</a> Asana project:
+      expected = <<~EXPECTED.gsub(/\n */, "")
+        <body> As the last step of the process, post a message to <a href='https://app.asana.com/0/11984721910118/1204991209236659'>REVIEW / RELEASE</a> Asana project:#{' '}
           <ul>
             <li>Set the title to <strong>macOS App Release 1.0.0</strong></li>
             <li>Copy the content below (between separators) and paste as the message body.</li>
@@ -93,21 +88,18 @@ describe Fastlane::Helper::ReleaseTaskHelper do
           <ul><li>Release note 1</li><li>Release note 2</li><li>Release note 3</li></ul>
           <h2>This release includes:</h2>
           <ul>
-        #{'  '}
             <li><a data-asana-gid="1"/></li>
-        #{'  '}
             <li><a data-asana-gid="2"/></li>
-        #{'  '}
             <li><a data-asana-gid="3"/></li>
-        #{'  '}
           </ul>
-          <strong>Rollout</strong><br>
+          <h2>Rollout</h2>
           This is now rolling out to users. New users will receive this release immediately,#{' '}
           existing users will receive this gradually over the next few days. You can force an update now#{' '}
           by going to the DuckDuckGo menu in the menu bar and selecting "Check For Updates".
           <hr>
         </body>
       EXPECTED
+
       expect(construct_release_announcement_task_description(version, release_notes, task_ids, platform)).to eq(expected)
     end
 
@@ -142,39 +134,30 @@ describe Fastlane::Helper::ReleaseTaskHelper do
     end
 
     it "correctly processes the template" do
-      allow(Fastlane::Helper::AsanaHelper).to receive(:sanitize_asana_html_notes) do |html_notes|
-        html_notes
-      end
-
-      expected = <<~EXPECTED
-      <body>
-        As the last step of the process, post a message to <a href='https://app.asana.com/0/11984721910118/1204991209236659'>REVIEW / RELEASE</a> Asana project:
-        <ul>
-          <li>Set the title to <strong>iOS App Release 1.0.0</strong></li>
-          <li>Copy the content below (between separators) and paste as the message body.</li>
-        </ul>
-        <hr>
-        <h1>Release notes</h1>
-        <ul><li>Release note 1</li><li>Release note 2</li><li>Release note 3</li></ul>
-        <h2>This release includes:</h2>
-        <ul>
-      #{'  '}
-          <li><a data-asana-gid="1"/></li>
-      #{'  '}
-          <li><a data-asana-gid="2"/></li>
-      #{'  '}
-          <li><a data-asana-gid="3"/></li>
-      #{'  '}
-        </ul>
-        <strong>Rollout</strong><br>
-        This is now rolling out to users. New users will receive this release immediately,#{' '}
-        existing users will receive this gradually over the next few days until we reach a 5% threshold.#{' '}
-        If there are no problems we will push the release to everyone.#{' '}
-        You can force an update now by going to the App Store, finding the Update tab and downloading the latest version.
-      #{'  '}
-        <hr>
-      </body>
+      expected = <<~EXPECTED.gsub(/\n */, "")
+        <body> As the last step of the process, post a message to <a href='https://app.asana.com/0/11984721910118/1204991209236659'>REVIEW / RELEASE</a> Asana project:#{' '}
+          <ul>
+            <li>Set the title to <strong>iOS App Release 1.0.0</strong></li>
+            <li>Copy the content below (between separators) and paste as the message body.</li>
+          </ul>
+          <hr>
+          <h1>Release notes</h1>
+          <ul><li>Release note 1</li><li>Release note 2</li><li>Release note 3</li></ul>
+          <h2>This release includes:</h2>
+          <ul>
+            <li><a data-asana-gid="1"/></li>
+            <li><a data-asana-gid="2"/></li>
+            <li><a data-asana-gid="3"/></li>
+          </ul>
+          <h2>Rollout</h2>
+          This is now rolling out to users. New users will receive this release immediately,#{' '}
+          existing users will receive this gradually over the next few days until we reach a 5% threshold.#{' '}
+          If there are no problems we will push the release to everyone.#{' '}
+          You can force an update now by going to the App Store, finding the Update tab and downloading the latest version.
+          <hr>
+        </body>
       EXPECTED
+
       expect(construct_release_announcement_task_description(version, release_notes, task_ids, platform)).to eq(expected)
     end
 
