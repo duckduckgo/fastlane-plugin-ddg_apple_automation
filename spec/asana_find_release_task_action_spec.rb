@@ -51,7 +51,7 @@ describe Fastlane::Actions::AsanaFindReleaseTaskAction do
       allow(Fastlane::UI).to receive(:success)
     end
 
-    it "uses the provided version instead of the latest marketing version and skips the task age check" do
+    it "uses the provided version instead of the latest marketing version" do
       expect(subject).to eq({
         release_task_id: "1234567890",
         release_task_url: "https://app.asana.com/0/0/1234567890/f",
@@ -59,7 +59,7 @@ describe Fastlane::Actions::AsanaFindReleaseTaskAction do
       })
 
       expect(Fastlane::Helper::GitHelper).not_to have_received(:find_latest_marketing_version)
-      expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:find_release_task).with("1.2.0", "token", check_task_age: false)
+      expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:find_release_task).with("1.2.0", "token")
       expect(Fastlane::Helper::GitHubActionsHelper).to have_received(:set_output).with("release_branch", "release/macos/1.2.0")
     end
   end
@@ -181,43 +181,12 @@ describe Fastlane::Actions::AsanaFindReleaseTaskAction do
         Fastlane::Actions::AsanaFindReleaseTaskAction.setup_constants("ios")
         @tasks = [double(
           name: 'iOS App Release 1.0.0',
-          gid: '1234567890',
-          created_at: '2024-01-01'
+          gid: '1234567890'
         )]
       end
 
-      describe "and the task is not too old" do
-        before do
-          allow(Fastlane::Actions::AsanaFindReleaseTaskAction).to receive(:ensure_task_not_too_old)
-        end
-
-        it "returns the release task ID" do
-          expect(find_release_task_in_response(@tasks, "1.0.0")).to eq("1234567890")
-        end
-      end
-
-      describe "and release task is too old" do
-        before do
-          expect(Time).to receive(:now).and_return(Time.new(2024, 1, 10)).at_least(:once)
-        end
-
-        it "shows error" do
-          allow(Fastlane::UI).to receive(:user_error!)
-          find_release_task_in_response(@tasks, "1.0.0")
-
-          expect(Fastlane::UI).to have_received(:user_error!).with("Found release task: 1234567890 but it's older than 5 days, skipping.")
-        end
-      end
-
-      describe "and the task age check is disabled" do
-        it "returns the release task ID without checking the task age" do
-          allow(Fastlane::Actions::AsanaFindReleaseTaskAction).to receive(:ensure_task_not_too_old)
-
-          result = Fastlane::Actions::AsanaFindReleaseTaskAction.find_release_task_in_response(@tasks, "1.0.0", check_task_age: false)
-
-          expect(result).to eq("1234567890")
-          expect(Fastlane::Actions::AsanaFindReleaseTaskAction).not_to have_received(:ensure_task_not_too_old)
-        end
+      it "returns the release task ID" do
+        expect(find_release_task_in_response(@tasks, "1.0.0")).to eq("1234567890")
       end
     end
 
