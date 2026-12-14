@@ -61,7 +61,7 @@ module Fastlane
       end
 
       # Returns the version of the checked-out release branch, or nil when not on a release branch
-      # (e.g. a scheduled run on the default branch, which bumps the latest release).
+      # (e.g. a manual run from the default branch, which bumps the latest release).
       # Without it, a push to an older release branch would bump the latest release instead.
       def self.current_release_branch_version(platform)
         branch = other_action.git_branch.to_s
