@@ -128,10 +128,46 @@ describe Fastlane::Actions::ValidateInternalReleaseBumpAction do
         expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:run).with(
           asana_access_token: "secret-token",
           github_token: "github_token",
-          platform: "ios"
+          platform: "ios",
+          version: nil
         )
         expect(@params[:release_task_id]).to eq("1234567890")
         expect(@params[:release_branch]).to eq("release_branch_name")
+      end
+
+      context "when running on a release branch" do
+        before do
+          allow(Fastlane::Actions::AsanaFindReleaseTaskAction).to receive(:run).and_return({ release_task_id: "1234567890", release_branch: "release/ios/1.2.0" })
+        end
+
+        it "looks for the release task matching the release branch version" do
+          allow(@other_action).to receive(:git_branch).and_return("release/ios/1.2.0")
+
+          subject
+
+          expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:run).with(
+            asana_access_token: "secret-token",
+            github_token: "github_token",
+            platform: "ios",
+            version: "1.2.0"
+          )
+          expect(@params[:release_branch]).to eq("release/ios/1.2.0")
+        end
+
+        it "ignores a release branch of another platform" do
+          allow(@other_action).to receive(:git_branch).and_return("release/macos/1.2.0")
+
+          subject
+
+          expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:run).with(hash_including(version: nil))
+        end
+
+        it "raises an error when the release branch name has no valid version" do
+          allow(@other_action).to receive(:git_branch).and_return("release/ios/foo")
+
+          expect { subject }.to raise_error(FastlaneCore::Interface::FastlaneError, "Unable to extract version from 'release/ios/foo' branch name.")
+          expect(Fastlane::Actions::AsanaFindReleaseTaskAction).not_to have_received(:run)
+        end
       end
 
       context "when the release task is not found" do

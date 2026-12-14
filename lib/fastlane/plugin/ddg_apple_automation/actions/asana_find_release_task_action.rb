@@ -37,16 +37,25 @@ module Fastlane
         platform = params[:platform] || Actions.lane_context[Actions::SharedValues::PLATFORM_NAME]
         setup_constants(platform)
 
-        UI.message("Checking latest marketing version")
-        latest_marketing_version = Helper::GitHelper.find_latest_marketing_version(github_token, params[:platform])
-        UI.success("Latest marketing version: #{latest_marketing_version}")
-        UI.message("Searching for release task for version #{latest_marketing_version}")
-        release_task_id, hotfix_task_id = find_release_task(latest_marketing_version, asana_access_token)
-        UI.user_error!("No release task found for version #{latest_marketing_version}") unless release_task_id
+        version = params[:version]
+        if version.to_s.empty?
+          UI.message("Checking latest marketing version")
+          version = Helper::GitHelper.find_latest_marketing_version(github_token, params[:platform])
+          UI.success("Latest marketing version: #{version}")
+          # Only the automatic bump of the latest release needs the task age check.
+          check_task_age = true
+        else
+          UI.message("Using version #{version} provided as input")
+          check_task_age = false
+        end
+
+        UI.message("Searching for release task for version #{version}")
+        release_task_id, hotfix_task_id = find_release_task(version, asana_access_token, check_task_age: check_task_age)
+        UI.user_error!("No release task found for version #{version}") unless release_task_id
 
         release_task_url = Helper::AsanaHelper.asana_task_url(release_task_id)
-        release_branch = Helper::DdgAppleAutomationHelper.release_branch_name(platform, latest_marketing_version)
-        UI.success("Found #{latest_marketing_version} release task: #{release_task_url}")
+        release_branch = Helper::DdgAppleAutomationHelper.release_branch_name(platform, version)
+        UI.success("Found #{version} release task: #{release_task_url}")
 
         if hotfix_task_id
           report_hotfix_task(hotfix_task_id, release_task_id, asana_access_token)
@@ -64,7 +73,7 @@ module Fastlane
         }
       end
 
-      def self.find_release_task(version, asana_access_token)
+      def self.find_release_task(version, asana_access_token, check_task_age: true)
         asana_client = Helper::AsanaHelper.make_asana_client(asana_access_token)
         release_task_id = nil
         hotfix_task_id = nil
@@ -82,7 +91,7 @@ module Fastlane
           # Repeat until no more pages are left (next_page.uri is null).
           loop do
             hotfix_task_id ||= find_hotfix_task_in_response(tasks)
-            release_task_id ||= find_release_task_in_response(tasks, version)
+            release_task_id ||= find_release_task_in_response(tasks, version, check_task_age: check_task_age)
 
             tasks = tasks.next_page
             # Don't return as soon as release task is found, as we want to ensure there's no hotfix task
@@ -95,13 +104,13 @@ module Fastlane
         [release_task_id, hotfix_task_id]
       end
 
-      def self.find_release_task_in_response(tasks, version)
+      def self.find_release_task_in_response(tasks, version, check_task_age: true)
         release_task_name = "#{@constants[:release_task_prefix]} #{version}"
         release_task = tasks.find { |task| task.name == release_task_name }
         release_task_id = release_task&.gid
         created_at = release_task&.created_at
 
-        ensure_task_not_too_old(release_task_id, created_at)
+        ensure_task_not_too_old(release_task_id, created_at) if check_task_age
         release_task_id
       end
 
@@ -168,15 +177,20 @@ module Fastlane
 
       def self.details
         "This action searches the Apple Releases Asana project for an active release task
-        matching the latest version (as specified by GitHub releases). Returns an error when no release task is found,
-        or when there's an active (incomplete) hotfix release task. Tasks are identified by the name."
+        matching the provided version, or the latest version (as specified by GitHub releases) if no version is provided.
+        Returns an error when no release task is found, or when there's an active (incomplete) hotfix release task.
+        Tasks are identified by the name."
       end
 
       def self.available_options
         [
           FastlaneCore::ConfigItem.asana_access_token,
           FastlaneCore::ConfigItem.github_token,
-          FastlaneCore::ConfigItem.platform
+          FastlaneCore::ConfigItem.platform,
+          FastlaneCore::ConfigItem.new(key: :version,
+                                       description: "Release version (MAJOR.MINOR.PATCH). Defaults to the latest marketing version from GitHub releases",
+                                       optional: true,
+                                       type: String)
         ]
       end
 
