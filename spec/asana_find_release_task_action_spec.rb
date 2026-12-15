@@ -41,6 +41,51 @@ describe Fastlane::Actions::AsanaFindReleaseTaskAction do
     end
   end
 
+  describe "#run with version provided" do
+    subject { Fastlane::Actions::AsanaFindReleaseTaskAction.run(platform: "macos", asana_access_token: "token", version: "1.2.0") }
+
+    before do
+      allow(Fastlane::Helper::GitHelper).to receive(:find_latest_marketing_version)
+      allow(Fastlane::Actions::AsanaFindReleaseTaskAction).to receive(:find_release_task).and_return(["1234567890", nil])
+      allow(Fastlane::Helper::GitHubActionsHelper).to receive(:set_output)
+      allow(Fastlane::UI).to receive(:success)
+    end
+
+    it "uses the provided version instead of the latest marketing version" do
+      expect(subject).to eq({
+        release_task_id: "1234567890",
+        release_task_url: "https://app.asana.com/0/0/1234567890/f",
+        release_branch: "release/macos/1.2.0"
+      })
+
+      expect(Fastlane::Helper::GitHelper).not_to have_received(:find_latest_marketing_version)
+      expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:find_release_task).with("1.2.0", "token")
+      expect(Fastlane::Helper::GitHubActionsHelper).to have_received(:set_output).with("release_branch", "release/macos/1.2.0")
+    end
+  end
+
+  describe "#run with empty version" do
+    subject { Fastlane::Actions::AsanaFindReleaseTaskAction.run(platform: "macos", asana_access_token: "token", version: "") }
+
+    before do
+      allow(Fastlane::Helper::GitHelper).to receive(:find_latest_marketing_version).and_return("1.3.0")
+      allow(Fastlane::Actions::AsanaFindReleaseTaskAction).to receive(:find_release_task).and_return(["1234567890", nil])
+      allow(Fastlane::Helper::GitHubActionsHelper).to receive(:set_output)
+      allow(Fastlane::UI).to receive(:success)
+    end
+
+    it "falls back to the latest marketing version" do
+      expect(subject).to eq({
+        release_task_id: "1234567890",
+        release_task_url: "https://app.asana.com/0/0/1234567890/f",
+        release_branch: "release/macos/1.3.0"
+      })
+
+      expect(Fastlane::Helper::GitHelper).to have_received(:find_latest_marketing_version)
+      expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:find_release_task).with("1.3.0", "token")
+    end
+  end
+
   describe "#find_release_task" do
     before do
       Fastlane::Actions::AsanaFindReleaseTaskAction.setup_constants("ios")
@@ -158,32 +203,12 @@ describe Fastlane::Actions::AsanaFindReleaseTaskAction do
         Fastlane::Actions::AsanaFindReleaseTaskAction.setup_constants("ios")
         @tasks = [double(
           name: 'iOS App Release 1.0.0',
-          gid: '1234567890',
-          created_at: '2024-01-01'
+          gid: '1234567890'
         )]
       end
 
-      describe "and the task is not too old" do
-        before do
-          allow(Fastlane::Actions::AsanaFindReleaseTaskAction).to receive(:ensure_task_not_too_old)
-        end
-
-        it "returns the release task ID" do
-          expect(find_release_task_in_response(@tasks, "1.0.0")).to eq("1234567890")
-        end
-      end
-
-      describe "and release task is too old" do
-        before do
-          expect(Time).to receive(:now).and_return(Time.new(2024, 1, 10)).at_least(:once)
-        end
-
-        it "shows error" do
-          allow(Fastlane::UI).to receive(:user_error!)
-          find_release_task_in_response(@tasks, "1.0.0")
-
-          expect(Fastlane::UI).to have_received(:user_error!).with("Found release task: 1234567890 but it's older than 5 days, skipping.")
-        end
+      it "returns the release task ID" do
+        expect(find_release_task_in_response(@tasks, "1.0.0")).to eq("1234567890")
       end
     end
 

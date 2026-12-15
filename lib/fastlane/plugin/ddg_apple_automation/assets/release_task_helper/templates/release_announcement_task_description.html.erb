@@ -13,13 +13,10 @@
     <li><a data-asana-gid="<%= task_id %>"/></li>
   <% end %>
   </ul>
-  <strong>Rollout</strong><br>
-  <% if platform == "ios" %>This is now rolling out to users. New users will receive this release immediately, 
-  existing users will receive this gradually over the next few days until we reach a 5% threshold. 
-  If there are no problems we will push the release to everyone. 
-  You can force an update now by going to the App Store, finding the Update tab and downloading the latest version.
-  <% else %>This is now rolling out to users. New users will receive this release immediately, 
-  existing users will receive this gradually over the next few days. You can force an update now 
-  by going to the DuckDuckGo menu in the menu bar and selecting "Check For Updates".<% end %>
-  <hr>
+  <h2>Rollout</h2>This is now rolling out to users. New users will receive this release immediately,
+  <% if platform == "ios" %>existing users will receive this gradually over the next few days until we reach a 5% threshold.
+  If there are no problems we will push the release to everyone.
+  You can force an update now by going to the App Store, finding the Update tab and downloading the latest version.<% else %>
+  existing users will receive this gradually over the next few days. You can force an update now
+  by going to the DuckDuckGo menu in the menu bar and selecting "Check For Updates".<% end %><hr>
 </body>

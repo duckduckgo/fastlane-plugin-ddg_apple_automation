@@ -1427,7 +1427,7 @@
           <h4>Steps</h4>
           <ol>
             <li>Asserts the workflow is running on a release branch (or <code>main</code>)</li>
-            <li>Finds or verifies the release task in Asana — searches the Apple Releases section for a task matching the current marketing version; only considers tasks created in the last 5 days</li>
+            <li>Finds or verifies the release task in Asana — searches the Apple Releases section for a task matching the version of the current release branch, or the latest marketing version when not run from a release branch</li>
             <li>Checks the branch is NOT frozen — errors if a draft GitHub release named <code>&lt;version&gt;+&lt;platform&gt;</code> already exists (draft public release is the freeze indicator)</li>
             <li>Verifies code changes exist since the last tag — ignores changes under <code>.github/</code>, <code>scripts/</code>, <code>fastlane/</code> directories; sets <code>skip_release=true</code> if no relevant changes are found</li>
             <li>Validates release notes are not empty and don't contain only placeholder text (<code>&lt;-- Add release notes here --&gt;</code>)</li>
@@ -2972,7 +2972,7 @@
 
       <div class="action-entry" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #f8fafc; border-radius: 6px; border-left: 3px solid var(--color-asana);" id="action-asana_find_release_task">
         <strong><code>asana_find_release_task</code></strong>
-        <p style="margin: 0.25rem 0 0;">Finds the active release task for the current marketing version by searching the platform-specific Apple Releases Asana section. Only considers tasks created within the last 5 days (prevents picking up stale tasks from prior release cycles). Reports and fails if an active hotfix task is blocking the normal bump flow. Key params: <code>platform</code>, <code>asana_access_token</code>, <code>github_token</code>. Returns: <code>release_task_id</code>, <code>release_task_url</code>, <code>release_branch</code>.</p>
+        <p style="margin: 0.25rem 0 0;">Finds the active release task for the given version (or the latest marketing version if none is given) by searching the platform-specific Apple Releases Asana section. Reports and fails if an active hotfix task is blocking the normal bump flow. Key params: <code>platform</code>, <code>version</code> (optional), <code>asana_access_token</code>, <code>github_token</code>. Returns: <code>release_task_id</code>, <code>release_task_url</code>, <code>release_branch</code>.</p>
       </div>
 
       <div class="action-entry" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #f8fafc; border-radius: 6px; border-left: 3px solid var(--color-asana);" id="action-update_asana_for_release">
