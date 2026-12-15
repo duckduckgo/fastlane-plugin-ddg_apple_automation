@@ -64,6 +64,28 @@ describe Fastlane::Actions::AsanaFindReleaseTaskAction do
     end
   end
 
+  describe "#run with empty version" do
+    subject { Fastlane::Actions::AsanaFindReleaseTaskAction.run(platform: "macos", asana_access_token: "token", version: "") }
+
+    before do
+      allow(Fastlane::Helper::GitHelper).to receive(:find_latest_marketing_version).and_return("1.3.0")
+      allow(Fastlane::Actions::AsanaFindReleaseTaskAction).to receive(:find_release_task).and_return(["1234567890", nil])
+      allow(Fastlane::Helper::GitHubActionsHelper).to receive(:set_output)
+      allow(Fastlane::UI).to receive(:success)
+    end
+
+    it "falls back to the latest marketing version" do
+      expect(subject).to eq({
+        release_task_id: "1234567890",
+        release_task_url: "https://app.asana.com/0/0/1234567890/f",
+        release_branch: "release/macos/1.3.0"
+      })
+
+      expect(Fastlane::Helper::GitHelper).to have_received(:find_latest_marketing_version)
+      expect(Fastlane::Actions::AsanaFindReleaseTaskAction).to have_received(:find_release_task).with("1.3.0", "token")
+    end
+  end
+
   describe "#find_release_task" do
     before do
       Fastlane::Actions::AsanaFindReleaseTaskAction.setup_constants("ios")
