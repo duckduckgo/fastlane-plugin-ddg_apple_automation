@@ -1,0 +1,30 @@
+name: Update Plugin in apple-browsers
+
+# Starts the workflow in duckduckgo/apple-browsers that pins iOS and macOS to this release
+# and opens (or updates) a PR there.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to pin, e.g. 4.4.0 (defaults to the latest release)"
+        required: false
+        type: string
+
+jobs:
+  dispatch:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the update workflow in apple-browsers
+        env:
+          # Fine-grained token with Actions: read and write on duckduckgo/apple-browsers.
+          GH_TOKEN: ${{ secrets.APPLE_BROWSERS_WORKFLOW_TOKEN }}
+          VERSION: ${{ github.event.release.tag_name || inputs.version }}
+        run: |
+          args=()
+          [ -z "$VERSION" ] || args=(-f "version=${VERSION}")
+          gh workflow run shared_update_fastlane_plugin.yml -R duckduckgo/apple-browsers --ref main "${args[@]}"
+          echo "::notice::Started the apple-browsers update for ${VERSION:-the latest release}"
