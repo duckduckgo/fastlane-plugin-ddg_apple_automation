@@ -35,12 +35,14 @@ module Fastlane
 
       def self.find_release_task_if_needed(params)
         if params[:release_task_url].to_s.empty?
+          version = current_release_branch_version(params[:platform])
           begin
             params.merge!(
               Fastlane::Actions::AsanaFindReleaseTaskAction.run(
                 asana_access_token: params[:asana_access_token],
                 github_token: params[:github_token],
-                platform: params[:platform]
+                platform: params[:platform],
+                version: version
               )
             )
           rescue FastlaneCore::Interface::FastlaneError
@@ -56,6 +58,20 @@ module Fastlane
           Helper::GitHubActionsHelper.set_output("release_task_id", params[:release_task_id])
           Helper::GitHubActionsHelper.set_output("release_task_url", params[:release_task_url])
         end
+      end
+
+      # Returns the version of the checked-out release branch, or nil when not on a release branch
+      # (e.g. a manual run from the default branch, which bumps the latest release).
+      # Without it, a push to an older release branch would bump the latest release instead.
+      def self.current_release_branch_version(platform)
+        branch = other_action.git_branch.to_s
+        release_branch_prefix = Helper::DdgAppleAutomationHelper.release_branch_name(platform, "")
+        return nil unless branch.start_with?(release_branch_prefix)
+
+        version = Helper::GitHelper.extract_version_from_branch_name(branch)
+        UI.user_error!("Unable to extract version from '#{branch}' branch name.") unless version
+        UI.message("Running on release branch #{branch}, looking for #{version} release task.")
+        version
       end
 
       def self.description

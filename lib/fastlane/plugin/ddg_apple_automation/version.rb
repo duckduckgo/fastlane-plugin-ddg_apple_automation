@@ -1,5 +1,5 @@
 module Fastlane
   module DdgAppleAutomation
-    VERSION = "4.3.4"
+    VERSION = "4.3.5"
   end
 end
