@@ -492,7 +492,7 @@ module Fastlane
 
         git_log
           .gsub("\n", " ")
-          .scan(%r{\b\*{2}?Task/Issue URL:\*{2}?\s*https://app\.asana\.com[/0-9a-z]+\b})
+          .scan(%r{\b\*{2}?(?:Task/Issue URL|Asana):\*{2}?\s*https://app\.asana\.com[/0-9a-z]+\b})
           .map { |task_line| task_line.gsub(/.*(https.*)/, '\1') }
           .filter_map do |task_url|
             extract_asana_task_id(task_url, set_gha_output: false)
