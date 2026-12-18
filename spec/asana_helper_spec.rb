@@ -798,6 +798,28 @@ commit d2f1375d12282a8cb05fbdaf8b34801f7a4b928a
     https://app.asana.com/1/137249556945/project/1204099484721401/
       task/1213108253038169?focus=true
     Tech Design URL:
+
+commit 5c1e2a9d8f7b6a5c4d3e2f1a0b9c8d7e6f5a4b3c
+
+    Unify URL predictor (#9301)
+#{'    '}
+    Asana: https://app.asana.com/1/137249556945/project/1201037661562251/task/1212000000000001?focus=true
+#{'    '}
+    ### Description
+
+commit 6d2f3b0e9a8c7b6d5e4f3a2b1c0d9e8f7a6b5c4d
+
+    Fix pop-ups title (#9302)
+#{'    '}
+    **Asana:**
+    https://app.asana.com/1/137249556945/task/1212000000000002
+
+commit 7e3a4c1f0b9d8c7e6f5a4b3c2d1e0f9a8b7c6d5e
+
+    Use Asana::Client in tests (#9303)
+#{'    '}
+    Asana:
+    No task.
       LOG
 
       allow(Fastlane::Helper::AsanaHelper).to receive(:`).with("git log v1.0.0..HEAD -- ./ ../SharedPackages/").and_return(git_log)
@@ -812,7 +834,9 @@ commit d2f1375d12282a8cb05fbdaf8b34801f7a4b928a
                                "1208589738666666",
                                "1208804405760977",
                                "1208804405760666",
-                               "1210975209610639"
+                               "1210975209610639",
+                               "1212000000000001",
+                               "1212000000000002"
                              ])
     end
 
