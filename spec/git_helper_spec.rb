@@ -203,6 +203,33 @@ describe Fastlane::Helper::GitHelper do
       end
     end
 
+    context "when the latest public release is a release branch freeze draft" do
+      let(:platform) { "ios" }
+      let(:prerelease) { false }
+
+      before do
+        allow(client).to receive(:releases).with(repo_name, per_page: 25, page: 1).and_return(
+          [
+            double(tag_name: "", name: "1.1.0+ios", prerelease: false, draft: true),
+            double(tag_name: "1.1.0-2+ios", prerelease: true),
+            double(tag_name: "1.0.0+ios", prerelease: false)
+          ]
+        )
+      end
+
+      it "returns the latest published public release" do
+        expect(subject.tag_name).to eq("1.0.0+ios")
+      end
+
+      context "and drafts are allowed" do
+        let(:allow_drafts) { true }
+
+        it "returns the draft" do
+          expect(subject.name).to eq("1.1.0+ios")
+        end
+      end
+    end
+
     context "when platform is not provided" do
       let(:platform) { nil }
 
