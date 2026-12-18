@@ -289,7 +289,10 @@ module Fastlane
       def self.update_asana_tasks_for_internal_release(params)
         UI.message("Checking latest public release in GitHub")
 
-        latest_public_release_tag = Helper::GitHelper.find_latest_public_release_tag(Helper::GitHelper.repo_name, params[:platform], params[:github_token])
+        # The release task lists every task since the last shipped public release.
+        # Skip draft releases: a draft marks a frozen release branch, and the bump
+        # can run after the freeze if it was started before it.
+        latest_public_release_tag = Helper::GitHelper.latest_release(Helper::GitHelper.repo_name, false, params[:platform], params[:github_token])&.tag_name
         if latest_public_release_tag.to_s.empty?
           UI.user_error!("Failed to find latest public release tag")
           return

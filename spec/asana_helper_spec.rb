@@ -390,7 +390,7 @@ describe Fastlane::Helper::AsanaHelper do
 
     before do
       allow(Fastlane::Helper::GitHelper).to receive(:repo_name).and_return("iOS")
-      allow(Fastlane::Helper::GitHelper).to receive(:find_latest_public_release_tag).and_return("7.122.0+ios")
+      allow(Fastlane::Helper::GitHelper).to receive(:latest_release).and_return(double(tag_name: "7.122.0+ios"))
 
       @asana_client = double("Asana::Client")
       @asana_tasks = double("Asana::Tasks")
@@ -410,7 +410,8 @@ describe Fastlane::Helper::AsanaHelper do
     end
 
     it "completes the update of Asana tasks for internal release" do
-      expect(Fastlane::Helper::GitHelper).to receive(:find_latest_public_release_tag).with("iOS", "ios", "github_token")
+      expect(Fastlane::Helper::GitHelper).to receive(:latest_release).with("iOS", false, "ios", "github_token").and_return(double(tag_name: "7.122.0+ios"))
+      expect(Fastlane::Helper::GitHelper).not_to receive(:find_latest_public_release_tag)
 
       expect(Fastlane::Helper::AsanaHelper).to receive(:fetch_release_notes).with("1234567890", "secret-token")
       expect(Fastlane::Helper::AsanaHelper).to receive(:validate_task_accessible).with("1234567890", "secret-token").and_return(true)
@@ -438,6 +439,15 @@ describe Fastlane::Helper::AsanaHelper do
       expect(Fastlane::UI).to receive(:success).with("All tasks tagged with 7.122.0+ios tag")
 
       Fastlane::Helper::AsanaHelper.update_asana_tasks_for_internal_release(params)
+    end
+
+    it "fails when no published public release is found" do
+      allow(Fastlane::Helper::GitHelper).to receive(:latest_release).and_return(nil)
+      expect(Fastlane::Helper::AsanaHelper).not_to receive(:get_task_ids_from_git_log)
+      expect(@asana_tasks).not_to receive(:update_task)
+
+      expect { Fastlane::Helper::AsanaHelper.update_asana_tasks_for_internal_release(params) }
+        .to raise_error(FastlaneCore::Interface::FastlaneError, "Failed to find latest public release tag")
     end
   end
 
