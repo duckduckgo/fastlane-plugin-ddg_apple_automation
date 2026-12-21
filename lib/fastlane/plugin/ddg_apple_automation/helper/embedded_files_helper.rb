@@ -13,10 +13,10 @@ module Fastlane
     class EmbeddedFilesHelper
       UPGRADABLE_EMBEDDED_FILES = {
           "ios" => Set.new([
-                             'Core/ContentBlocker/AppPrivacyConfigurationDataProvider.swift',
-                             'Core/ContentBlocker/AppTrackerDataSetProvider.swift',
-                             'Core/ContentBlocker/PrivacyConfiguration/ios-config.json',
-                             'Core/ContentBlocker/Domain/trackerData.json'
+                             'LocalPackages/BrowserPrivacy/Sources/EmbeddedPrivacyConfiguration/AppPrivacyConfigurationDataProvider.swift',
+                             'LocalPackages/BrowserPrivacy/Sources/BrowserPrivacy/ContentBlocker/AppTrackerDataSetProvider.swift',
+                             'LocalPackages/BrowserPrivacy/Sources/EmbeddedPrivacyConfiguration/ios-config.json',
+                             'LocalPackages/BrowserPrivacy/Sources/BrowserPrivacy/ContentBlocker/Domain/trackerData.json'
                            ]),
           "macos" => Set.new([
                                'DuckDuckGo/ContentBlocker/AppPrivacyConfigurationDataProvider.swift',
