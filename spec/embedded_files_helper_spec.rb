@@ -8,10 +8,10 @@ describe Fastlane::Helper::EmbeddedFilesHelper do
       context "with the embedded files update_embedded.sh writes" do
         let(:filenames) do
           [
-            "Core/ContentBlocker/AppPrivacyConfigurationDataProvider.swift",
-            "Core/ContentBlocker/AppTrackerDataSetProvider.swift",
-            "Core/ContentBlocker/PrivacyConfiguration/ios-config.json",
-            "Core/ContentBlocker/Domain/trackerData.json"
+            "LocalPackages/BrowserPrivacy/Sources/EmbeddedPrivacyConfiguration/AppPrivacyConfigurationDataProvider.swift",
+            "LocalPackages/BrowserPrivacy/Sources/BrowserPrivacy/ContentBlocker/AppTrackerDataSetProvider.swift",
+            "LocalPackages/BrowserPrivacy/Sources/EmbeddedPrivacyConfiguration/ios-config.json",
+            "LocalPackages/BrowserPrivacy/Sources/BrowserPrivacy/ContentBlocker/Domain/trackerData.json"
           ]
         end
 
@@ -21,10 +21,10 @@ describe Fastlane::Helper::EmbeddedFilesHelper do
       end
 
       context "with a file outside the embedded files" do
-        let(:filenames) { ["Core/ContentBlocker/ContentBlockerRulesUserScript.swift"] }
+        let(:filenames) { ["LocalPackages/BrowserPrivacy/Sources/BrowserPrivacy/ContentBlocker/ContentBlocking.swift"] }
 
         it "aborts" do
-          expect { subject }.to raise_error(FastlaneCore::Interface::FastlaneCommonException, "Unexpected modified file: Core/ContentBlocker/ContentBlockerRulesUserScript.swift.")
+          expect { subject }.to raise_error(FastlaneCore::Interface::FastlaneCommonException, "Unexpected modified file: LocalPackages/BrowserPrivacy/Sources/BrowserPrivacy/ContentBlocker/ContentBlocking.swift.")
         end
       end
     end
